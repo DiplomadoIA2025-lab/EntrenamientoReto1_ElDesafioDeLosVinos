@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto 1: El Desafío de los Vinos</title>
+    <!-- Incluimos Tailwind CSS para un diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Usamos la fuente Inter, que es muy legible y moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Fondo con gradiente tecnológico */
+            background-color: #0f172a; /* slate-900 */
+            background-image: linear-gradient(to bottom right, #0f172a, #131b34, #0f172a);
+        }
+
+        /* Clase para ocultar elementos */
+        .hidden {
+            display: none;
+        }
+
+        /* Estilos de los botones de opción */
+        .option-btn {
+            background-color: #1e293b; /* slate-800 */
+            border: 2px solid #334155; /* slate-700 */
+            color: #e2e8f0; /* slate-200 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: left;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .option-btn:hover {
+            background-color: #334155; /* slate-700 */
+            border-color: #0ea5e9; /* sky-500 */
+            transform: translateY(-2px);
+        }
+
+        /* Clases para feedback visual */
+        .option-btn.correct {
+            background-color: #166534; /* green-800 */
+            border-color: #22c55e; /* green-500 */
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            background-color: #991b1b; /* red-800 */
+            border-color: #ef4444; /* red-500 */
+            color: white;
+        }
+
+        /* Deshabilitar botones después de la respuesta */
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Estilo del bloque de código */
+        pre {
+            background-color: #020617; /* slate-950 */
+            border: 1px solid #334155; /* slate-700 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            color: #e2e8f0; /* slate-200 */
+            position: relative;
+        }
+        
+        /* Botón de copiar */
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #334155; /* slate-700 */
+            color: #e2e8f0; /* slate-200 */
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .copy-btn:hover {
+            background-color: #475569; /* slate-600 */
+        }
+
+        /* Estilo del diploma */
+        .diploma {
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 8px solid #0ea5e9; /* sky-500 */
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(14, 165, 233, 0.5);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor principal de la aplicación -->
+    <div id="app-container" class="w-full max-w-3xl mx-auto">
+
+        <!-- Pantalla de Bienvenida -->
+        <div id="welcome-screen" class="text-center p-8 bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700">
+            <h1 class="text-4xl font-bold mb-4 text-sky-400">¡Bienvenido al Reto 1!</h1>
+            <h2 class="text-2xl font-semibold mb-6">El Desafío de los Vinos 🍷</h2>
+            <p class="text-lg mb-8 text-gray-300">¡Quiubo, veci! ¿Cómo vamos? Soy su parcero-guía en este reto de Talento Tech. Vamos a volvernos unos duros en esto de la Inteligencia Artificial, paso a paso. </p>
+            <p class="text-lg mb-8 text-gray-300">Pa' saber a quién felicitar al final, regáleme su nombre:</p>
+            <input type="text" id="player-name-input" class="w-full max-w-md p-3 rounded-lg bg-gray-700 border border-gray-600 text-white text-lg focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Escriba su nombre aquí...">
+            <button id="start-game-btn" class="mt-6 w-full max-w-md bg-sky-600 hover:bg-sky-500 text-white text-xl font-bold py-3 px-6 rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105">
+                ¡Empezar Aventura!
+            </button>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="game-screen" class="hidden p-6 md:p-10 bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700">
+            <!-- Encabezado del Juego -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-700">
+                <h2 class="text-2xl font-bold text-sky-400" id="step-title"></h2>
+                <div class="text-lg font-semibold">
+                    <span class="mr-2">Vidas:</span>
+                    <span id="lives-container" class="text-xl"></span>
+                </div>
+            </div>
+
+            <!-- Contenedor de Concepto -->
+            <div id="concept-container" class="hidden">
+                <p class="text-xl font-medium mb-6" id="concept-text"></p>
+                <button id="concept-continue-btn" class="mt-4 w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300">
+                    Continuar
+                </button>
+            </div>
+
+            <!-- Contenedor de Pregunta -->
+            <div id="question-container" class="hidden">
+                <p class="text-xl font-medium mb-6" id="question-text"></p>
+                <div id="answer-options" class="grid grid-cols-1 gap-4">
+                    <!-- Opciones de respuesta se insertan aquí -->
+                </div>
+            </div>
+
+            <!-- Contenedor de Feedback -->
+            <div id="feedback-container" class="hidden mt-6 p-5 bg-gray-900 rounded-lg border border-gray-700">
+                <p id="feedback-text" class="text-lg"></p>
+                <button id="next-step-btn" class="mt-4 w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300">
+                    Siguiente
+                </button>
+            </div>
+
+            <!-- Contenedor de Código -->
+            <div id="code-container" class="hidden">
+                <p class="text-lg font-medium mb-4" id="code-explanation"></p>
+                <div class="relative mb-4">
+                    <button class="copy-btn" id="copy-code-btn">Copiar</button>
+                    <!-- Usamos un textarea oculto para la funcionalidad de copiar -->
+                    <textarea id="clipboard-helper" style="position: absolute; left: -9999px; top: 0;"></textarea>
+                    <pre><code id="code-snippet" class="language-python"></code></pre>
+                </div>
+                
+                <h3 class="text-xl font-semibold mb-2 text-sky-400">¿Qué significa lo que sale en Colab?</h3>
+                <p class="text-lg p-4 bg-gray-900 rounded-lg border border-gray-700" id="output-explanation"></p>
+                
+                <button id="continue-btn" class="mt-6 w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300">
+                    ¡Entendido! Continuar
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Pantalla de Game Over -->
+        <div id="gameover-screen" class="hidden text-center p-8 bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700">
+            <h1 class="text-4xl font-bold mb-4 text-red-500">¡Ay, veci!</h1>
+            <p class="text-xl mb-8 text-gray-300">Se nos acabaron las vidas. ¡Pero fresco! El que persevera, alcanza. Tómese un tintico ☕️ y vuelva a intentarlo. ¡Usted puede!</p>
+            <button id="restart-game-btn" class="w-full max-w-md bg-sky-600 hover:bg-sky-500 text-white text-xl font-bold py-3 px-6 rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105">
+                Volver a Empezar
+            </button>
+        </div>
+
+        <!-- Pantalla de Diploma -->
+        <div id="diploma-screen" class="hidden p-8">
+            <div class="diploma">
+                <h1 class="text-5xl font-black mb-4 text-sky-600">¡FELICITACIONES!</h1>
+                <p class="text-2xl font-semibold mb-6 text-gray-700">Talento Tech y su Parcero-Guía certifican a:</p>
+                <h2 id="diploma-name" class="text-4xl font-bold mb-8 text-gray-900" style="font-family: 'Brush Script MT', cursive;"></h2>
+                <p class="text-2xl font-semibold mb-8 text-gray-700">Por superar con éxito el</p>
+                <p class="text-3xl font-bold mb-10 text-gray-800">Reto 1: El Desafío de los Vinos</p>
+                <p class="text-lg text-gray-600">¡Ha demostrado ser un/a duro/a en la lectura y filtrado de datos con Python y Pandas!</p>
+            </div>
+            <button id="play-again-btn" class="mt-8 w-full max-w-md mx-auto block bg-sky-600 hover:bg-sky-500 text-white text-xl font-bold py-3 px-6 rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105">
+                Jugar de Nuevo
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Lógica del Juego -->
+    <script>
+        // Referencias a los elementos del DOM
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const diplomaScreen = document.getElementById('diploma-screen');
+
+        const nameInput = document.getElementById('player-name-input');
+        const startGameBtn = document.getElementById('start-game-btn');
+        
+        const stepTitle = document.getElementById('step-title');
+        const livesContainer = document.getElementById('lives-container');
+
+        const conceptContainer = document.getElementById('concept-container');
+        const conceptText = document.getElementById('concept-text');
+        const conceptContinueBtn = document.getElementById('concept-continue-btn');
+
+        const questionContainer = document.getElementById('question-container');
+        const questionText = document.getElementById('question-text');
+        const answerOptions = document.getElementById('answer-options');
+
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        const codeContainer = document.getElementById('code-container');
+        const codeExplanation = document.getElementById('code-explanation');
+        const codeSnippet = document.getElementById('code-snippet');
+        const outputExplanation = document.getElementById('output-explanation');
+        const continueBtn = document.getElementById('continue-btn');
+        const copyCodeBtn = document.getElementById('copy-code-btn');
+        const clipboardHelper = document.getElementById('clipboard-helper');
+
+        const diplomaName = document.getElementById('diploma-name');
+        const restartGameBtn = document.getElementById('restart-game-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+
+        // Estado del juego
+        let playerName = "";
+        let lives = 3;
+        let currentStep = 0; // Índice del paso actual
+
+        // Base de datos de los pasos del juego
+        const gameSteps = [
+            {
+                type: 'concept',
+                title: 'Paso 1: ¿Qué es una "Librería"?',
+                text: '¡Oiga, veci! Antes de la primera pregunta, hablemos de algo clave: las <b>"librerías"</b> en programación.<br><br>Piense en Python como un taller de mecánica. Usted tiene sus herramientas básicas (martillo, destornilladores), ¿cierto? Pero si va a arreglar un motor de avión, ¡necesita una caja de herramientas especializada!<br><br>Una "librería" es eso: una caja de súper-herramientas que alguien más ya creó para tareas específicas.'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 1: ¿Qué es "Pandas"?',
+                text: 'En nuestro caso, la tarea es "trabajar con tablas de datos" (como un Excel, pero en código). La "caja de herramientas" más famosa para esto se llama <b>Pandas</b>.<br><br>Para usarla, tenemos que "importarla" (traerla al taller). Y como "pandas" es largo de escribir, le ponemos un apodo corto (un "alias") usando <b><code>as</code></b>. Por eso, casi siempre verá <b><code>import pandas as pd</code></b>. ¡Es el estándar de la industria!'
+            },
+            {
+                type: 'question',
+                title: 'Paso 1: Importar la "Caja de Herramientas"',
+                question: 'Vamos a empezar, veci. Para trabajar con tablas de datos (DataFrames) en Python, necesitamos una "caja de herramientas" (librería) súper popular. ¿Cuál es la primera línea que siempre escribimos para importarla y ponerle un apodo corto?',
+                options: [
+                    { text: 'import pandas as pd', correct: true },
+                    { text: 'load library pandas', correct: false },
+                    { text: 'include pandas as pd', correct: false },
+                    { text: 'import csv_reader', correct: false }
+                ],
+                feedback_correct: '¡Eso es, veci! <b><code>import pandas as pd</code></b> es el conjuro mágico. Le decimos a Python: "Traiga la librería <b>pandas</b> y, para no escribir tanto, vamos a llamarla <b>pd</b>". ¡La tiene clarísima!',
+                feedback_incorrect: 'Uy, veci, esa no es. Mire, en Python, la palabra clave para traer código es <b><code>import</code></b>. Y por pura convención (como ponernos de acuerdo), a <b>pandas</b> casi siempre le damos el "apodo" <b><code>as pd</code></b>. ¡Así que la correcta es <b><code>import pandas as pd</code></b>!'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 1: ¡Cómo leer los datos!',
+                text: '¡Exacto, veci! Ya sabemos "importar" nuestra caja de herramientas <b><code>pd</code></b>. Ahora, ¿cómo la usamos para leer el archivo del reto?<br><br>Pandas tiene una súper-función llamada <b><code>pd.read_csv()</code></b>. Como su nombre lo dice, "lee un CSV". Un CSV es un archivo de "Valores Separados por Comas", ¡básicamente una tabla de Excel simple!<br><br>Lo mejor es que no necesita descargar el archivo: ¡puede leerlo directo desde una URL! Solo le pasamos la URL (como un string, o sea, entre comillas) dentro de los paréntesis.'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 1: ¿Y dónde guardamos eso?',
+                text: 'Cuando <b><code>pd.read_csv()</code></b> lee los datos, necesitamos guardarlos en algún lado para usarlos después. Para esto usamos una <b>variable</b>.<br><br>Una variable es como una "cajita" con un nombre. Usamos el signo igual (<b><code>=</code></b>) para "asignar" o "guardar" lo que está a la derecha, dentro de la cajita de la izquierda.<br><br>Por ejemplo: <b><code>df_wine_quality = ...</code></b>. Estamos creando una cajita llamada "df_wine_quality" y guardando nuestros vinos ahí.'
+            },
+            {
+                type: 'code',
+                title: 'Paso 1: Cargar los Datos',
+                code_explanation: '¡Perfecto! Ahora sí, vamos a cargar los datos. Copie estas dos líneas y péguelas en su Google Colab. ¡Sin miedo!',
+                code: 'import pandas as pd\ndf_wine_quality = pd.read_csv("https://archive.ics.uci.edu/static/public/186/data.csv")',
+                output_explanation: 'Cuando corre eso, ¿ve que no sale nada? ¡Tranqui! Eso es bueno. Significa que los datos se cargaron desde la URL y se guardaron en una "cajita" (una variable) en la memoria, que llamamos <b><code>df_wine_quality</code></b>. ¡Ya tenemos los datos listos para el siguiente paso!'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 2: ¿Qué es un "DataFrame"?',
+                text: '¡Listo, veci! Ya tenemos "Pandas" (o "pd") en el taller y cargamos los datos. Esos datos están ahora en algo que llamamos un <b>DataFrame</b>.<br><br>¿Qué es eso? Sencillo: es el nombre elegante para una tabla, ¡como una hoja de Excel! Tiene filas (cada vino) y columnas (cada característica: "quality", "alcohol", etc.).'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 2: ¿Cómo "filtro" o "colo"?',
+                text: 'Ahora, ¿cómo "colamos" esa tabla? Queremos ver *solo* la columna "quality". Para "agarrar" una columna, usamos corchetes y comillas: <b><code>df_wine_quality[\'quality\']</code></b>.<br><br>Pero queremos chequear si esa calidad está *en una lista* de valores (5, 6, o 7). Para eso, Pandas tiene un poder especial: <b><code>.isin([...])</code></b>. Literalmente pregunta: "¿Este vino tiene una calidad que *está en* esta lista?". ¡Es la forma más pro de filtrar varios valores a la vez!'
+            },
+            {
+                type: 'question',
+                title: 'Paso 2: "Colar" los Vinos',
+                question: 'Ya tenemos todos los vinos en nuestra "caja" <code>df_wine_quality</code>. Ahora queremos "colar" y quedarnos SOLO con los que tienen calidad (columna <code>quality</code>) igual a 5, 6, o 7. ¿Cuál de estas opciones hace ese "filtro" correctamente?',
+                options: [
+                    { text: "df_wine_quality[df_wine_quality['quality'].isin([5, 6, 7])]", correct: true },
+                    { text: "df_wine_quality.filter('quality' == 5 or 6 or 7)", correct: false },
+                    { text: "df_wine_quality.where('quality' in [5, 6, 7])", correct: false },
+                    { text: "df_wine_quality.select(quality = 5, 6, 7)", correct: false }
+                ],
+                feedback_correct: '¡Exacto, veci! <b><code>.isin([5, 6, 7])</code></b> es la forma más elegante y profesional. Literalmente pregunta: "¿Está el valor de la columna <code>quality</code> *en* esta lista: [5, 6, 7]?". Y los <code>[...]</code> de afuera seleccionan solo las filas (vinos) que dijeron "Sí".',
+                feedback_incorrect: 'Casi, veci. Las otras opciones suenan lógicas, pero en Pandas, la forma más directa es usar los corchetes <code>[...]</code> para "rebanar" la tabla. Y para chequear contra *varios* valores, el súper poder se llama <b><code>.isin()</code></b> (que significa "está en..."). ¡La correcta es la primera!'
+            },
+            {
+                type: 'code',
+                title: 'Paso 2: Filtrar los Datos',
+                code_explanation: '¡Va volando, veci! Ahora guardemos ese filtro en una nueva "caja". Copie y pegue esto en Colab, justo debajo de lo anterior:',
+                code: 'df_filtered_quality = df_wine_quality[df_wine_quality[\'quality\'].isin([5, 6, 7])]',
+                output_explanation: 'De nuevo, ¡Colab no le mostrará nada! Y eso sigue estando perfecto. Acabamos de crear una nueva variable, <b><code>df_filtered_quality</code></b>, que ahora contiene *solamente* los vinos con calidad 5, 6 y 7. ¡Paciencia, ya casi vemos la magia!'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 3: Atributos vs. Acciones',
+                text: '¡Va súper bien, veci! Charlemos de algo rápido: la diferencia entre "atributos" y "acciones" (o "métodos").<br><br>Piense en un carro. El "color" es un <b>atributo</b> (una característica, algo que *es*). "Arrancar" es una <b>acción</b> (algo que *hace*).<br><br>En Pandas, las acciones casi siempre llevan paréntesis al final (como <code>.isin()</code>), pero los atributos (las características), no.'
+            },
+            {
+                type: 'concept',
+                title: 'Paso 3: ¿Qué es ".shape"?',
+                text: 'Justamente, queremos saber la "forma" de nuestra tabla (cuántas filas y columnas tiene). Eso no es una acción, ¡es una característica! <br><br>Por eso, usamos el <b>atributo</b> <b><code>.shape</code></b> (¡sin paréntesis!). Esto nos devuelve un par de números (una "tupla") así: <code>(número_de_filas, número_de_columnas)</code>. ¡Justo lo que necesitamos!'
+            },
+            {
+                type: 'question',
+                title: 'Paso 3: Ver el Tamaño',
+                question: '¡Último paso de código! Queremos saber cuántos vinos quedaron después del filtro. Necesitamos saber las "dimensiones" (filas y columnas) de nuestra nueva tabla <code>df_filtered_quality</code>. ¿Cómo le pedimos esa información?',
+                options: [
+                    { text: 'print(df_filtered_quality.shape)', correct: true },
+                    { text: 'print(df_filtered_quality.size)', correct: false },
+                    { text: 'df_filtered_quality.print_dimensions()', correct: false },
+                    { text: 'show(df_filtered_quality.rows_and_cols)', correct: false }
+                ],
+                feedback_correct: '¡Es un/a crack! <b><code>.shape</code></b> (que significa "forma" en inglés) es un "atributo" (una característica) de nuestra tabla. No es una acción (por eso no lleva <code>()</code> al final). Nos da la forma exacta: (filas, columnas). Y con <b><code>print()</code></b> le decimos a Colab que nos la muestre.',
+                feedback_incorrect: '¡Ojo, veci! <b><code>.size</code></b> es tentador, pero eso nos da el total de *celdas* (filas x columnas), y no lo que buscamos. Las otras opciones no existen en Pandas. La clave es <b><code>.shape</code></b> (forma), que nos da el par (filas, columnas).'
+            },
+            {
+                type: 'code',
+                title: 'Paso 3: Imprimir el Tamaño',
+                code_explanation: '¡Excelente! Copie y pegue esta última línea en Colab. ¡Ahora sí vamos a ver una respuesta!',
+                code: 'print(df_filtered_quality.shape)',
+                output_explanation: '¡Ahí está! Colab le debe mostrar: <b><code>(6053, 13)</code></b>. <br><br>¿Qué significa ese "trabalenguas"? Sencillo: es una "tupla" (un par de números) que dice: Quedaron <b>6053 filas</b> (o sea, 6053 vinos) y la tabla tiene <b>13 columnas</b> (o sea, 13 características como acidez, alcohol, etc.).'
+            },
+            {
+                type: 'question',
+                title: 'Respuesta Final',
+                question: 'Listo, veci. Basado en lo que nos mostró Colab... ¿Cuál es la respuesta correcta al reto?',
+                options: [
+                    { text: 'a. (4974, 13)', correct: false },
+                    { text: 'b. (4000, 13)', correct: false },
+                    { text: 'c. (6053, 13)', correct: true },
+                    { text: 'd. (6497, 13)', correct: false }
+                ],
+                feedback_correct: '¡CORRECTO! ¡Reto superado! Ese es el número que nos dio Colab: 6053 vinos (filas) con 13 características (columnas). ¡Lo logró, felicitaciones!',
+                feedback_incorrect: '¡No, veci! Revise bien el número que nos dio Colab en el paso anterior. Era <b><code>(6053, 13)</code></b>. ¡Esa es la pista! La respuesta correcta es la <b>c</b>.'
+            },
+            {
+                type: 'diploma'
+            }
+        ];
+
+        // --- FUNCIONES DEL JUEGO ---
+
+        // Función para barajar un array (algoritmo Fisher-Yates)
+        function shuffleArray(array) {
+            let newArray = [...array]; // Clonar el array
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Iniciar el juego
+        startGameBtn.addEventListener('click', () => {
+            playerName = nameInput.value.trim();
+            if (playerName === "") {
+                playerName = "Veci Anónimo/a";
+            }
+            welcomeScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            lives = 3;
+            currentStep = 0;
+            updateLives();
+            showStep(currentStep);
+        });
+        
+        // Reiniciar el juego
+        function restartGame() {
+            gameoverScreen.classList.add('hidden');
+            diplomaScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            nameInput.value = "";
+            playerName = "";
+            currentStep = 0;
+            lives = 3;
+        }
+
+        restartGameBtn.addEventListener('click', restartGame);
+        playAgainBtn.addEventListener('click', restartGame);
+
+        // Mostrar un paso del juego
+        function showStep(stepIndex) {
+            // Ocultar todos los contenedores
+            conceptContainer.classList.add('hidden');
+            questionContainer.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            codeContainer.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameoverScreen.classList.add('hidden');
+            diplomaScreen.classList.add('hidden');
+
+            const step = gameSteps[stepIndex];
+
+            if (step.type === 'concept') {
+                stepTitle.textContent = step.title;
+                conceptText.innerHTML = step.text;
+                conceptContainer.classList.remove('hidden');
+
+            } else if (step.type === 'question') {
+                stepTitle.textContent = step.title;
+                questionText.innerHTML = step.question; // Usamos innerHTML para el <code>
+                
+                // Poblar respuestas
+                answerOptions.innerHTML = '';
+                const shuffledOptions = shuffleArray(step.options); // Aleatorizar
+                
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerHTML = option.text; // Usamos innerHTML para el <code>
+                    button.classList.add('option-btn');
+                    button.dataset.correct = option.correct;
+                    button.addEventListener('click', handleAnswer);
+                    answerOptions.appendChild(button);
+                });
+                
+                questionContainer.classList.remove('hidden');
+
+            } else if (step.type === 'code') {
+                stepTitle.textContent = step.title;
+                codeExplanation.innerHTML = step.code_explanation;
+                codeSnippet.textContent = step.code;
+                outputExplanation.innerHTML = step.output_explanation;
+                
+                codeContainer.classList.remove('hidden');
+
+            } else if (step.type === 'diploma') {
+                gameScreen.classList.add('hidden');
+                diplomaName.textContent = playerName;
+                diplomaScreen.classList.remove('hidden');
+            }
+        }
+
+        // Manejar la respuesta del usuario
+        function handleAnswer(event) {
+            const selectedButton = event.target;
+            const isCorrect = selectedButton.dataset.correct === 'true';
+            
+            // Deshabilitar todos los botones
+            const buttons = answerOptions.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const step = gameSteps[currentStep];
+
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                feedbackText.innerHTML = step.feedback_correct;
+                nextStepBtn.classList.remove('hidden');
+            } else {
+                selectedButton.classList.add('incorrect');
+                feedbackText.innerHTML = step.feedback_incorrect;
+                lives--;
+                updateLives();
+
+                // Mostrar el botón de siguiente
+                nextStepBtn.classList.remove('hidden');
+                
+                // Encontrar y resaltar la respuesta correcta
+                buttons.forEach(btn => {
+                    if (btn.dataset.correct === 'true') {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                if (lives === 0) {
+                    // Game Over
+                    nextStepBtn.classList.add('hidden'); // Ocultar "Siguiente"
+                    setTimeout(showGameOver, 2500); // Esperar un momento
+                }
+            }
+            
+            feedbackContainer.classList.remove('hidden');
+        }
+        
+        // Botón "Siguiente" (después del feedback)
+        nextStepBtn.addEventListener('click', () => {
+            currentStep++;
+            showStep(currentStep);
+        });
+
+        // Botón "Continuar" (después del concepto)
+        conceptContinueBtn.addEventListener('click', () => {
+            currentStep++;
+            showStep(currentStep);
+        });
+
+        // Botón "Continuar" (después del código)
+        continueBtn.addEventListener('click', () => {
+            currentStep++;
+            showStep(currentStep);
+        });
+
+        // Actualizar vidas (corazones)
+        function updateLives() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                livesContainer.innerHTML += (i < lives) ? '❤️' : '🖤';
+            }
+        }
+
+        // Mostrar pantalla de Game Over
+        function showGameOver() {
+            gameScreen.classList.add('hidden');
+            gameoverScreen.classList.remove('hidden');
+        }
+
+        // Botón de copiar código
+        copyCodeBtn.addEventListener('click', () => {
+            const codeToCopy = codeSnippet.textContent;
+            
+            // Usamos el método de textarea para compatibilidad en iframes
+            clipboardHelper.value = codeToCopy;
+            clipboardHelper.select();
+            clipboardHelper.setSelectionRange(0, 99999); // Para móviles
+            try {
+                document.execCommand('copy');
+                copyCodeBtn.textContent = '¡Copiado!';
+            } catch (err) {
+                copyCodeBtn.textContent = 'Error';
+                console.error('Error al copiar: ', err);
+            }
+            
+            setTimeout(() => {
+                copyCodeBtn.textContent = 'Copiar';
+                window.getSelection().removeAllRanges(); // Limpiar selección
+            }, 1500);
+        });
+
+    </script>
+</body>
+</html>
+
+
+
