@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reto 1: El Desafío de los Vinos</title>
+    <title>Reto 1 (Integrado): El Juego</title>
     <!-- Incluimos Tailwind CSS para un diseño moderno -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Usamos la fuente Inter, que es muy legible y moderna -->
@@ -73,6 +73,14 @@
             color: #e2e8f0; /* slate-200 */
             position: relative;
         }
+         
+        /* Estilo para el código inline */
+        code {
+            @apply bg-slate-700 text-sky-300 rounded px-1.5 py-0.5 font-mono text-sm;
+        }
+        pre code {
+            @apply bg-transparent text-inherit rounded-none p-0 text-base;
+        }
         
         /* Botón de copiar */
         .copy-btn {
@@ -103,6 +111,36 @@
             text-align: center;
             box-shadow: 0 0 30px rgba(14, 165, 233, 0.5);
         }
+
+        /* Estilo del botón de ayuda */
+        .help-btn {
+            background-color: #1e293b; /* slate-800 */
+            border: 2px solid #475569; /* slate-600 */
+            color: #e2e8f0; /* slate-200 */
+            font-weight: bold;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px; /* Círculo */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .help-btn:hover {
+            background-color: #334155; /* slate-700 */
+            border-color: #0ea5e9; /* sky-500 */
+        }
+
+        /* Estilos del Modal de Ayuda */
+        #help-modal p {
+            @apply mb-3;
+        }
+        #help-modal code {
+             @apply text-base;
+        }
+
     </style>
 </head>
 <body class="text-gray-100 min-h-screen flex items-center justify-center p-4">
@@ -113,8 +151,9 @@
         <!-- Pantalla de Bienvenida -->
         <div id="welcome-screen" class="text-center p-8 bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700">
             <h1 class="text-4xl font-bold mb-4 text-sky-400">¡Bienvenido al Reto 1!</h1>
-            <h2 class="text-2xl font-semibold mb-6">El Desafío de los Vinos 🍷</h2>
-            <p class="text-lg mb-8 text-gray-300">¡Quiubo, veci! ¿Cómo vamos? Soy su parcero-guía en este reto de Talento Tech. Vamos a volvernos unos duros en esto de la Inteligencia Artificial, paso a paso. </p>
+            <h2 class="text-2xl font-semibold mb-6">Lectura Base de Datos (Integrado) 💾</h2>
+            <p class="text-lg mb-8 text-gray-300">¡Quiubo, veci! Vamos a empezar esta aventura de IA. El primer paso es aprender a cargar y filtrar datos. ¡Vamos con toda!</p>
+            <p class="text-lg mb-4 text-gray-300">Juegue y, si se pierde, <b>¡oprima el botón de ayuda (?)</b> para ver la guía de estudio!</p>
             <p class="text-lg mb-8 text-gray-300">Pa' saber a quién felicitar al final, regáleme su nombre:</p>
             <input type="text" id="player-name-input" class="w-full max-w-md p-3 rounded-lg bg-gray-700 border border-gray-600 text-white text-lg focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Escriba su nombre aquí...">
             <button id="start-game-btn" class="mt-6 w-full max-w-md bg-sky-600 hover:bg-sky-500 text-white text-xl font-bold py-3 px-6 rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105">
@@ -126,7 +165,11 @@
         <div id="game-screen" class="hidden p-6 md:p-10 bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700">
             <!-- Encabezado del Juego -->
             <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-700">
-                <h2 class="text-2xl font-bold text-sky-400" id="step-title"></h2>
+                <div class="flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-sky-400" id="step-title"></h2>
+                    <!-- Botón de ayuda -->
+                    <button id="help-button" class="help-btn">?</button>
+                </div>
                 <div class="text-lg font-semibold">
                     <span class="mr-2">Vidas:</span>
                     <span id="lives-container" class="text-xl"></span>
@@ -193,8 +236,8 @@
                 <p class="text-2xl font-semibold mb-6 text-gray-700">Talento Tech y su Parcero-Guía certifican a:</p>
                 <h2 id="diploma-name" class="text-4xl font-bold mb-8 text-gray-900" style="font-family: 'Brush Script MT', cursive;"></h2>
                 <p class="text-2xl font-semibold mb-8 text-gray-700">Por superar con éxito el</p>
-                <p class="text-3xl font-bold mb-10 text-gray-800">Reto 1: El Desafío de los Vinos</p>
-                <p class="text-lg text-gray-600">¡Ha demostrado ser un/a duro/a en la lectura y filtrado de datos con Python y Pandas!</p>
+                <p class="text-3xl font-bold mb-10 text-gray-800">Reto 1: Lectura Base de Datos</p>
+                <p class="text-lg text-gray-600">¡Ha demostrado ser un/a duro/a cargando y filtrando datos con Python y Pandas!</p>
             </div>
             <button id="play-again-btn" class="mt-8 w-full max-w-md mx-auto block bg-sky-600 hover:bg-sky-500 text-white text-xl font-bold py-3 px-6 rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105">
                 Jugar de Nuevo
@@ -202,6 +245,20 @@
         </div>
 
     </div>
+
+    <!-- Modal de Ayuda (Aquí se inyecta el contenido de la guía) -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-gray-800 w-full max-w-2xl p-6 rounded-2xl shadow-2xl border border-gray-700 text-gray-200 overflow-y-auto max-h-[90vh]">
+            <h3 id="help-modal-title" class="text-2xl font-bold mb-4 text-sky-400"></h3>
+            <div id="help-modal-text" class="text-lg space-y-4">
+                <!-- El contenido de la ayuda se inyecta aquí -->
+            </div>
+            <button id="help-modal-close-btn" class="mt-6 w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-5 rounded-lg shadow-lg">
+                ¡Entendido, parcero!
+            </button>
+        </div>
+    </div>
+
 
     <!-- Lógica del Juego -->
     <script>
@@ -241,27 +298,53 @@
         const restartGameBtn = document.getElementById('restart-game-btn');
         const playAgainBtn = document.getElementById('play-again-btn');
 
+        // Referencias al Modal de Ayuda
+        const helpButton = document.getElementById('help-button');
+        const helpModal = document.getElementById('help-modal');
+        const helpModalTitle = document.getElementById('help-modal-title');
+        const helpModalText = document.getElementById('help-modal-text');
+        const helpModalCloseBtn = document.getElementById('help-modal-close-btn');
+
         // Estado del juego
         let playerName = "";
         let lives = 3;
         let currentStep = 0; // Índice del paso actual
 
         // Base de datos de los pasos del juego
+        // Esta base de datos AHORA CONTIENE la info de la GUÍA DE ESTUDIO en el campo "help"
         const gameSteps = [
+            // --- PASO 1: CARGAR DATOS ---
             {
                 type: 'concept',
                 title: 'Paso 1: ¿Qué es una "Librería"?',
-                text: '¡Oiga, veci! Antes de la primera pregunta, hablemos de algo clave: las <b>"librerías"</b> en programación.<br><br>Piense en Python como un taller de mecánica. Usted tiene sus herramientas básicas (martillo, destornilladores), ¿cierto? Pero si va a arreglar un motor de avión, ¡necesita una caja de herramientas especializada!<br><br>Una "librería" es eso: una caja de súper-herramientas que alguien más ya creó para tareas específicas.'
+                text: '¡Oiga, veci! Vamos a empezar. Piense en Python como un taller. Por sí solo sabe hacer cosas básicas (sumar, restar). Pero para tareas más "pro", como trabajar con tablas de datos, necesitamos "cajas de herramientas" especiales. Esas "cajas" se llaman <b>Librerías</b>.',
+                help: {
+                    title: 'Guía de Estudio: ¿Por qué "Librerías"?',
+                    text: '<p>¡Buena pregunta, veci! Piense en su celular. Cuando lo compra, viene con lo básico: llamar, mensajes, la calculadora. Eso es "Python básico".</p><p>Pero, ¿qué pasa si quiere pedir un domicilio o ver un mapa? ¡Descarga una App! (Rappi, Waze, etc.). Esas "Apps" son las "Librerías".</p><p>Python es "modular", o sea, se arma por módulos. En vez de que Python pese gigas y traiga de todo (mapas, juegos, IA, análisis de datos), viene liviano. Y uno, como programador, le "instala" solo las librerías que necesita para su trabajo. ¡Más eficiente!</p>'
+                }
             },
             {
                 type: 'concept',
                 title: 'Paso 1: ¿Qué es "Pandas"?',
-                text: 'En nuestro caso, la tarea es "trabajar con tablas de datos" (como un Excel, pero en código). La "caja de herramientas" más famosa para esto se llama <b>Pandas</b>.<br><br>Para usarla, tenemos que "importarla" (traerla al taller). Y como "pandas" es largo de escribir, le ponemos un apodo corto (un "alias") usando <b><code>as</code></b>. Por eso, casi siempre verá <b><code>import pandas as pd</code></b>. ¡Es el estándar de la industria!'
+                text: 'La "caja de herramientas" #1 para "trabajar con tablas de datos" (como un Excel, pero más poderoso) se llama <b>Pandas</b>. Para poder usarla en nuestro código, primero tenemos que "importarla", o sea, "traerla al taller".',
+                help: {
+                    title: 'Guía de Estudio: ¿Pandas? ¿Como los osos?',
+                    text: '<p>¡Jaja, sí! Pero en este caso, el nombre viene de "<b>Pan</b>el <b>Da</b>ta" (Datos de Panel), un término de economistas pa\' hablar de tablas de datos que cambian con el tiempo.</p><p>Pandas es la navaja suiza del analista de datos. Lo que usted hace en Excel con clics (filtrar, ordenar, hacer tablas dinámicas, buscarV), Pandas lo hace con comandos de código. Al principio es más difícil, pero cuando le coge el tiro, ¡puede procesar millones de filas en segundos! Algo que colgaría a Excel.</p>'
+                }
+            },
+            {
+                type: 'concept',
+                title: 'Paso 1: ¿Qué es un "Alias"?',
+                text: 'Como "pandas" es largo de escribir, los programadores (que somos eficientes, ¡no perezosos!) le ponemos un "apodo" o <b>alias</b>. Por convención mundial, el apodo de "pandas" es <b><code>pd</code></b>. Lo hacemos con el comando <b><code>as</code></b>.',
+                help: {
+                    title: 'Guía de Estudio: ¿Por qué "pd"? ¿Es obligatorio?',
+                    text: '<p>¡No es obligatorio, veci! Usted podría ponerle <code>import pandas as mi_caja_de_datos</code>. ¡Y funcionaría!</p><p>Pero, ¿qué pasa? El código no solo lo escribe uno, también lo leen otros. Se volvió una "convención" (un acuerdo de panas) que <code>pd</code> se refiere a pandas, <code>np</code> a NumPy, <code>plt</code> a Matplotlib.</p><p>Usar <code>pd</code> es como hablar el mismo idioma. Si otro programador en Japón ve su código y lee <code>pd.read_csv()</code>, sabe de una que usted está usando Pandas. Es buena práctica.</p>'
+                }
             },
             {
                 type: 'question',
                 title: 'Paso 1: Importar la "Caja de Herramientas"',
-                question: 'Vamos a empezar, veci. Para trabajar con tablas de datos (DataFrames) en Python, necesitamos una "caja de herramientas" (librería) súper popular. ¿Cuál es la primera línea que siempre escribimos para importarla y ponerle un apodo corto?',
+                question: 'Vamos a empezar, veci. ¿Cuál es la primera línea que siempre escribimos para importar "Pandas" y ponerle su apodo "pd"?',
                 options: [
                     { text: 'import pandas as pd', correct: true },
                     { text: 'load library pandas', correct: false },
@@ -269,100 +352,156 @@
                     { text: 'import csv_reader', correct: false }
                 ],
                 feedback_correct: '¡Eso es, veci! <b><code>import pandas as pd</code></b> es el conjuro mágico. Le decimos a Python: "Traiga la librería <b>pandas</b> y, para no escribir tanto, vamos a llamarla <b>pd</b>". ¡La tiene clarísima!',
-                feedback_incorrect: 'Uy, veci, esa no es. Mire, en Python, la palabra clave para traer código es <b><code>import</code></b>. Y por pura convención (como ponernos de acuerdo), a <b>pandas</b> casi siempre le damos el "apodo" <b><code>as pd</code></b>. ¡Así que la correcta es <b><code>import pandas as pd</code></b>!'
+                feedback_incorrect: 'Uy, veci, esa no es. Mire, en Python, la palabra clave para traer código es <b><code>import</code></b>. Y por pura convención (como ponernos de acuerdo), a <b>pandas</b> casi siempre le damos el "apodo" <b><code>as pd</code></b>. ¡Así que la correcta es <b><code>import pandas as pd</code></b>!',
+                help: {
+                    title: 'Guía de Estudio: Analicemos las Opciones Falsas',
+                    text: '<p><b><code>load library pandas</code></b>: Esto suena a otro idioma, como R o SAS. En Python, el comando es <code>import</code>.</p><p><b><code>include pandas as pd</code></b>: <code>#include</code> es lo que se usa en lenguajes como C++ para traer librerías. Aquí, es <code>import</code>.</p><p><b><code>import csv_reader</code></b>: Aunque "csv_reader" (lector de csv) suena lógico, no es el nombre de la librería. La librería que hace eso (y mil cosas más) se llama <code>pandas</code>.</p>'
+                }
             },
             {
                 type: 'concept',
                 title: 'Paso 1: ¡Cómo leer los datos!',
-                text: '¡Exacto, veci! Ya sabemos "importar" nuestra caja de herramientas <b><code>pd</code></b>. Ahora, ¿cómo la usamos para leer el archivo del reto?<br><br>Pandas tiene una súper-función llamada <b><code>pd.read_csv()</code></b>. Como su nombre lo dice, "lee un CSV". Un CSV es un archivo de "Valores Separados por Comas", ¡básicamente una tabla de Excel simple!<br><br>Lo mejor es que no necesita descargar el archivo: ¡puede leerlo directo desde una URL! Solo le pasamos la URL (como un string, o sea, entre comillas) dentro de los paréntesis.'
+                text: '¡Exacto, veci! Ya sabemos "importar" nuestra caja de herramientas <b><code>pd</code></b>. Ahora, ¿cómo la usamos para leer el archivo del reto?<br><br>Pandas tiene una súper-función llamada <b><code>pd.read_csv()</code></b>. Como su nombre lo dice, "lee un CSV". Un CSV es un archivo de "Valores Separados por Comas", ¡básicamente una tabla de Excel simple!<br><br>Lo mejor es que no necesita descargar el archivo: ¡puede leerlo directo desde una URL! Solo le pasamos la URL (como un string, o sea, entre comillas) dentro de los paréntesis.',
+                help: {
+                    title: 'Guía de Estudio: ¿Qué es un CSV? ¿Y un "string"?',
+                    text: '<p>Un <b>CSV (Comma-Separated Values)</b> es el formato más simple de una tabla. Si usted abriera ese archivo en un bloc de notas, vería esto:<br><code>fixed_acidity,volatile_acidity,quality</code><br><code>7.4,0.70,5</code><br><code>7.8,0.88,5</code><br>¡Son solo datos separados por comas! Pandas es tan inteligente que agarra eso y lo vuelve una tabla bonita.</p><p>Un <b>"string"</b> (o "cadena de texto") es como Python entiende el "texto". Para que Python no se confunda y crea que la URL es un comando, la encerramos entre comillas (<code>"..."</code> o <code>\'...\'</code>). Así le decimos: "Veci, esto no es una orden, es solo texto".</p>'
+                }
             },
             {
                 type: 'concept',
                 title: 'Paso 1: ¿Y dónde guardamos eso?',
-                text: 'Cuando <b><code>pd.read_csv()</code></b> lee los datos, necesitamos guardarlos en algún lado para usarlos después. Para esto usamos una <b>variable</b>.<br><br>Una variable es como una "cajita" con un nombre. Usamos el signo igual (<b><code>=</code></b>) para "asignar" o "guardar" lo que está a la derecha, dentro de la cajita de la izquierda.<br><br>Por ejemplo: <b><code>df_wine_quality = ...</code></b>. Estamos creando una cajita llamada "df_wine_quality" y guardando nuestros vinos ahí.'
+                text: 'Cuando <b><code>pd.read_csv()</code></b> lee los datos, necesitamos guardarlos en algún lado para usarlos después. Para esto usamos una <b>variable</b>.<br><br>Una variable es como una "cajita" con un nombre. Usamos el signo igual (<b><code>=</code></b>) para "asignar" o "guardar" lo que está a la derecha, dentro de la cajita de la izquierda.<br><br>Por ejemplo: <b><code>df_wine_quality = ...</code></b>. Estamos creando una cajita llamada "df_wine_quality" y guardando nuestros vinos ahí.',
+                help: {
+                    title: 'Guía de Estudio: El poder del Signo Igual (=)',
+                    text: '<p>En programación, el <b><code>=</code></b> no es como en matemáticas. No significa "esto es igual a esto". Significa <b>"ASIGNAR"</b> o <b>"GUARDAR"</b>.</p><p>Lea el código de derecha a izquierda. Pille:<br><code>x = 5 + 10</code></p><p>1. Python mira la derecha: "Ah, toca sumar 5 + 10. Eso da 15."<br>2. Python mira la izquierda: "Ah, hay una cajita (variable) llamada <code>x</code>."<br>3. El <code>=</code> le dice: "Guarde ese 15 adentro de la cajita <code>x</code>."</p><p>En nuestro reto, es igual:<br><code>df_wine_quality = pd.read_csv(...)</code><br>1. "Lea el CSV de la URL. Eso da una tabla gigante."<br>2. "Hay una cajita llamada <code>df_wine_quality</code>."<br>3. "Guarde esa tabla gigante en esa cajita."</p>'
+                }
             },
             {
                 type: 'code',
                 title: 'Paso 1: Cargar los Datos',
-                code_explanation: '¡Perfecto! Ahora sí, vamos a cargar los datos. Copie estas dos líneas y péguelas en su Google Colab. ¡Sin miedo!',
+                code_explanation: '¡Perfecto! Ahora sí, vamos a cargar los datos. Copie estas dos líneas y péguelas en su Google Colab. ¡Ahí importamos y luego leemos la URL en nuestra "cajita"!',
                 code: 'import pandas as pd\ndf_wine_quality = pd.read_csv("https://archive.ics.uci.edu/static/public/186/data.csv")',
-                output_explanation: 'Cuando corre eso, ¿ve que no sale nada? ¡Tranqui! Eso es bueno. Significa que los datos se cargaron desde la URL y se guardaron en una "cajita" (una variable) en la memoria, que llamamos <b><code>df_wine_quality</code></b>. ¡Ya tenemos los datos listos para el siguiente paso!'
+                output_explanation: 'Cuando corre eso, ¿ve que no sale nada? ¡Tranqui! Eso es bueno. Significa que Python fue a la URL, descargó los datos, los entendió como una tabla gracias a Pandas, y los guardó en una "cajita" (una variable) en la memoria, que llamamos <b><code>df_wine_quality</code></b>.',
+                help: {
+                    title: 'Guía de Estudio: ¡Chismosear!',
+                    text: '<p>¡Excelente pregunta de programador! Si corrió eso y no salió nada, ¿cómo sabe que sí funcionó? ¡Pues "chismoseando" la variable!</p><p>Después de correr esas dos líneas, abra una NUEVA celda de código en Colab y escriba esto:<br><b><code>df_wine_quality.head()</code></b></p><p>El comando <b><code>.head()</code></b> (que significa "cabeza") le dice a Pandas: "Oiga, de esa tabla que guardó, muéstreme las primeras 5 filas, pa\' ver si todo quedó bien". Es la mejor forma de verificar que sí cargamos los datos.</p>'
+                }
             },
+            // --- PASO 2: FILTRAR DATOS ---
             {
                 type: 'concept',
                 title: 'Paso 2: ¿Qué es un "DataFrame"?',
-                text: '¡Listo, veci! Ya tenemos "Pandas" (o "pd") en el taller y cargamos los datos. Esos datos están ahora en algo que llamamos un <b>DataFrame</b>.<br><br>¿Qué es eso? Sencillo: es el nombre elegante para una tabla, ¡como una hoja de Excel! Tiene filas (cada vino) y columnas (cada característica: "quality", "alcohol", etc.).'
+                text: '¡Listo, veci! Esos datos que cargamos en <b><code>df_wine_quality</code></b> son un <b>DataFrame</b>: el nombre elegante que le da Pandas a una tabla, ¡como una hoja de Excel! Tiene filas (cada vino) y columnas (las características: acidez, alcohol, etc.).',
+                help: {
+                    title: 'Guía de Estudio: DataFrame vs. Serie',
+                    text: '<p>Esto es clave, veci. Pille la diferencia:</p><p>Un <b>DataFrame</b> es la tabla COMPLETA. Tiene filas y columnas. Como un Excel.</p><p>Una <b>Serie</b> es UNA SOLA COLUMNA de esa tabla. Es como una lista larga con un título.</p><p>¿Por qué importa? Porque cuando usted "agarra" una sola columna, así:<br><code>df_wine_quality[\'quality\']</code><br>...lo que Pandas le devuelve no es un DataFrame chiquito, ¡es una <b>Serie</b>!</p><p>Esto es útil porque las "Series" tienen poderes especiales, como <code>.isin()</code>, que vamos a usar ya mismo.</p>'
+                }
             },
             {
                 type: 'concept',
                 title: 'Paso 2: ¿Cómo "filtro" o "colo"?',
-                text: 'Ahora, ¿cómo "colamos" esa tabla? Queremos ver *solo* la columna "quality". Para "agarrar" una columna, usamos corchetes y comillas: <b><code>df_wine_quality[\'quality\']</code></b>.<br><br>Pero queremos chequear si esa calidad está *en una lista* de valores (5, 6, o 7). Para eso, Pandas tiene un poder especial: <b><code>.isin([...])</code></b>. Literalmente pregunta: "¿Este vino tiene una calidad que *está en* esta lista?". ¡Es la forma más pro de filtrar varios valores a la vez!'
+                text: 'Ahora, ¡ojo! No queremos todos los vinos. El reto pide "solo los registros con quality igual a 5, 6, y 7".<br><br>Para "colar" la tabla, primero le decimos qué columna mirar. Usamos los corchetes: <b><code>df_wine_quality[\'quality\']</code></b> (Agarrar la columna "quality").<br><br>Luego, le damos la lista de los que SÍ queremos. Usamos el poder <b><code>.isin()</code></b>, que significa "¿está en esta lista?".',
+                help: {
+                    title: 'Guía de Estudio: ¿Qué hace .isin() por dentro?',
+                    text: '<p>¡Esa es la magia! <b><code>.isin([5, 6, 7])</code></b> hace una pregunta, fila por fila. Devuelve una "Serie" (una columna) larguísima de solo "Verdadero" o "Falso".</p><p>Fila 1 (quality=5): ¿Está en la lista? <b>Verdadero</b><br>Fila 2 (quality=5): ¿Está en la lista? <b>Verdadero</b><br>Fila 3 (quality=8): ¿Está en la lista? <b>Falso</b><br>Fila 4 (quality=6): ¿Está en la lista? <b>Verdadero</b><br>...</p><p>Y cuando usted mete esa lista de "Verdadero/Falso" dentro de los corchetes de la tabla original, así:<br><code>df_wine_quality[ ...lista de Verdadero/Falso... ]</code><br>...Pandas es tan pilo que entiende: "Ah, solo quiere que le devuelva las filas donde la respuesta fue <b>Verdadero</b>". ¡Y listo! ¡Magia!</p>'
+                }
             },
             {
                 type: 'question',
-                title: 'Paso 2: "Colar" los Vinos',
-                question: 'Ya tenemos todos los vinos en nuestra "caja" <code>df_wine_quality</code>. Ahora queremos "colar" y quedarnos SOLO con los que tienen calidad (columna <code>quality</code>) igual a 5, 6, o 7. ¿Cuál de estas opciones hace ese "filtro" correctamente?',
+                title: 'Paso 2: "Colar" los Vinos (Calidad 5, 6 y 7)',
+                question: 'Ya tenemos todos los vinos en <code>df_wine_quality</code>. Queremos quedarnos SOLO con los que tienen calidad (columna <code>quality</code>) igual a 5, 6 o 7. ¿Cuál de estas opciones hace ese "filtro" correctamente?',
                 options: [
                     { text: "df_wine_quality[df_wine_quality['quality'].isin([5, 6, 7])]", correct: true },
+                    { text: "df_wine_quality[df_wine_quality['quality'].isin([5, 6])]", correct: false },
                     { text: "df_wine_quality.filter('quality' == 5 or 6 or 7)", correct: false },
-                    { text: "df_wine_quality.where('quality' in [5, 6, 7])", correct: false },
-                    { text: "df_wine_quality.select(quality = 5, 6, 7)", correct: false }
+                    { text: "df_wine_quality['quality'] == [5, 6, 7]", correct: false }
                 ],
-                feedback_correct: '¡Exacto, veci! <b><code>.isin([5, 6, 7])</code></b> es la forma más elegante y profesional. Literalmente pregunta: "¿Está el valor de la columna <code>quality</code> *en* esta lista: [5, 6, 7]?". Y los <code>[...]</code> de afuera seleccionan solo las filas (vinos) que dijeron "Sí".',
-                feedback_incorrect: 'Casi, veci. Las otras opciones suenan lógicas, pero en Pandas, la forma más directa es usar los corchetes <code>[...]</code> para "rebanar" la tabla. Y para chequear contra *varios* valores, el súper poder se llama <b><code>.isin()</code></b> (que significa "está en..."). ¡La correcta es la primera!'
+                feedback_correct: '¡Exacto, veci! <b><code>.isin([5, 6, 7])</code></b> es la clave. Literalmente le decimos: "De la tabla, tráigame solo las filas donde la columna \'quality\' SÍ ESTÉ EN la lista [5, 6, 7]". ¡Perfecto!',
+                feedback_incorrect: 'Casi, veci. La opción <code>.isin([5, 6])</code> es muy parecida, ¡pero nos dejaría por fuera los vinos de calidad 7! El reto los pide todos tres. La forma correcta de chequear contra esa lista es <b><code>.isin([5, 6, 7])</code></b>.',
+                help: {
+                    title: 'Guía de Estudio: ¿Por qué no funcionan las otras?',
+                    text: '<p><b><code>...isin([5, 6])</code></b>: Esta estaría bien... si el reto no pidiera los de calidad 7. ¡Faltó uno!</p><p><b><code>.filter(...)</code></b>: El comando <code>.filter()</code> en Pandas existe, pero no se usa así. Se usa más para buscar columnas por nombre, no para filtrar filas por valor.</p><p><b><code>... == [5, 6, 7]</code></b>: ¡Este es un error común! Uno cree que puede comparar una columna (<code>df_wine_quality[\'quality\']</code>) con una lista (<code>[5, 6, 7]</code>) directamente. Pero Python se enreda, no sabe cómo comparar "una columna entera" contra "una lista de 3 números". Por eso existe <code>.isin()</code>, ¡pa\' desembalarnos!</p>'
+                }
             },
             {
                 type: 'code',
                 title: 'Paso 2: Filtrar los Datos',
-                code_explanation: '¡Va volando, veci! Ahora guardemos ese filtro en una nueva "caja". Copie y pegue esto en Colab, justo debajo de lo anterior:',
+                code_explanation: '¡Va volando, veci! Ahora guardemos ese filtro en una nueva "caja" llamada <code>df_filtered_quality</code>. Copie y pegue esto en Colab:',
                 code: 'df_filtered_quality = df_wine_quality[df_wine_quality[\'quality\'].isin([5, 6, 7])]',
-                output_explanation: 'De nuevo, ¡Colab no le mostrará nada! Y eso sigue estando perfecto. Acabamos de crear una nueva variable, <b><code>df_filtered_quality</code></b>, que ahora contiene *solamente* los vinos con calidad 5, 6 y 7. ¡Paciencia, ya casi vemos la magia!'
+                output_explanation: 'De nuevo, ¡Colab no le mostrará nada! Y eso sigue estando perfecto. Acabamos de crear una nueva variable, <b><code>df_filtered_quality</code></b>, que ahora contiene *solamente* los vinos con calidad 5, 6 y 7.',
+                help: {
+                    title: 'Guía de Estudio: ¿Cómo sé que sí filtró?',
+                    text: '<p>¡Otra vez, "chismoseando"! Es la mejor costumbre.</p><p>En una celda nueva de Colab, escriba:<br><b><code>df_filtered_quality.head()</code></b></p><p>Verá las primeras 5 filas de la *nueva* tabla. Pero, ¿cómo sabe que solo hay 5, 6 y 7? ¡Fácil! Pruebe esto:<br><b><code>df_filtered_quality[\'quality\'].unique()</code></b></p><p>El comando <b><code>.unique()</code></b> (únicos) le mostrará una lista de TODOS los valores *únicos* que hay en la columna "quality" de su nueva tabla. Si el filtro quedó bien, ¡la respuesta debería ser algo como <code>[5, 6, 7]</code>!</p>'
+                }
+            },
+            // --- PASO 3: IMPRIMIR EL TAMAÑO ---
+            {
+                type: 'concept',
+                title: 'Paso 3: ¿Y ahora qué tan grande es?',
+                text: '¡Súper! Ya tenemos nuestra tabla filtrada en la "caja" <b><code>df_filtered_quality</code></b>. El último paso del reto es "imprimir el tamaño del nuevo dataframe!".<br><br>Todas las tablas de Pandas (DataFrames) tienen una propiedad llamada <b><code>.shape</code></b> (que significa "forma" o "tamaño").',
+                help: {
+                    title: 'Guía de Estudio: Propiedad vs. Función',
+                    text: '<p>Pille el detalle, veci. En Python hay "funciones" y "propiedades".</p><p>Una <b>Función</b> HACE ALGO. Es un verbo. Y siempre lleva paréntesis <code>()</code>. Por ejemplo:<br><code>.read_csv()</code> (¡Lea!)<br><code>.head()</code> (¡Muéstreme!)<br><code>.isin()</code> (¡Revise!)</p><p>Una <b>Propiedad</b> ES ALGO. Es un sustantivo. Es una característica que el objeto ya "tiene". Y por eso <b>NO lleva paréntesis</b>. Por ejemplo:<br><b><code>.shape</code></b> (El tamaño)<br><b><code>.columns</code></b> (Los nombres de las columnas)<br><b><code>.index</code></b> (Los nombres de las filas)</p><p>Saber esto le evita muchos errores. <code>.shape()</code> con paréntesis daría error.</p>'
+                }
             },
             {
                 type: 'concept',
-                title: 'Paso 3: Atributos vs. Acciones',
-                text: '¡Va súper bien, veci! Charlemos de algo rápido: la diferencia entre "atributos" y "acciones" (o "métodos").<br><br>Piense en un carro. El "color" es un <b>atributo</b> (una característica, algo que *es*). "Arrancar" es una <b>acción</b> (algo que *hace*).<br><br>En Pandas, las acciones casi siempre llevan paréntesis al final (como <code>.isin()</code>), pero los atributos (las características), no.'
-            },
-            {
-                type: 'concept',
-                title: 'Paso 3: ¿Qué es ".shape"?',
-                text: 'Justamente, queremos saber la "forma" de nuestra tabla (cuántas filas y columnas tiene). Eso no es una acción, ¡es una característica! <br><br>Por eso, usamos el <b>atributo</b> <b><code>.shape</code></b> (¡sin paréntesis!). Esto nos devuelve un par de números (una "tupla") así: <code>(número_de_filas, número_de_columnas)</code>. ¡Justo lo que necesitamos!'
+                title: 'Paso 3: ¿Qué es .shape?',
+                text: '<b><code>.shape</code></b> no es una función (no lleva paréntesis <code>()</code>), es una propiedad, como una "etiqueta" que tiene la tabla. Esta etiqueta siempre nos dice dos cosas: <b>(número de filas, número de columnas)</b>.<br><br>Para verla, solo tenemos que "imprimirla" en la pantalla con el comando <b><code>print()</code></b>.',
+                help: {
+                    title: 'Guía de Estudio: ¿Qué es print()?',
+                    text: '<p>Piense en Colab (o Python) como un trabajador en un cuarto oscuro. Él hace todos sus cálculos (<code>x = 5 + 10</code>, cargar datos, filtrar) en silencio. Si usted no le dice nada, él no le muestra nada.</p><p>El comando <b><code>print()</code></b> es la única forma de decirle: "Oiga, parcero, ¡muéstreme en la pantalla el resultado de lo que tiene ahí adentro!".</p><p>Si usted solo escribe <code>df_filtered_quality.shape</code> en Colab, *a veces* se lo muestra. Pero es una maña de Colab. La forma "oficial" y correcta de *asegurarse* de que algo se vea en la consola es envolviéndolo en <code>print()</code>.</p>'
+                }
             },
             {
                 type: 'question',
-                title: 'Paso 3: Ver el Tamaño',
-                question: '¡Último paso de código! Queremos saber cuántos vinos quedaron después del filtro. Necesitamos saber las "dimensiones" (filas y columnas) de nuestra nueva tabla <code>df_filtered_quality</code>. ¿Cómo le pedimos esa información?',
+                title: 'Paso 3: Imprimir el Tamaño',
+                question: 'Queremos imprimir en la pantalla el "tamaño" (la "forma") de nuestra nueva tabla, que está en <code>df_filtered_quality</code>. ¿Cuál es el comando correcto?',
                 options: [
                     { text: 'print(df_filtered_quality.shape)', correct: true },
-                    { text: 'print(df_filtered_quality.size)', correct: false },
-                    { text: 'df_filtered_quality.print_dimensions()', correct: false },
-                    { text: 'show(df_filtered_quality.rows_and_cols)', correct: false }
+                    { text: 'print(df_filtered_quality.size())', correct: false },
+                    { text: 'print(df_filtered_quality.count)', correct: false },
+                    { text: 'print(len(df_filtered_quality))', correct: false }
                 ],
-                feedback_correct: '¡Es un/a crack! <b><code>.shape</code></b> (que significa "forma" en inglés) es un "atributo" (una característica) de nuestra tabla. No es una acción (por eso no lleva <code>()</code> al final). Nos da la forma exacta: (filas, columnas). Y con <b><code>print()</code></b> le decimos a Colab que nos la muestre.',
-                feedback_incorrect: '¡Ojo, veci! <b><code>.size</code></b> es tentador, pero eso nos da el total de *celdas* (filas x columnas), y no lo que buscamos. Las otras opciones no existen en Pandas. La clave es <b><code>.shape</code></b> (forma), que nos da el par (filas, columnas).'
+                feedback_correct: '¡En el clavo, veci! <b><code>.shape</code></b> es la propiedad que nos da la tupla <b>(filas, columnas)</b>, y <b><code>print()</code></b> es el comando para "echar pa\'fuera" el resultado y que lo podamos ver.',
+                feedback_incorrect: '¡Ojo al piojo! <b><code>len()</code></b> solo nos daría el número de *filas*. <b><code>.size</code></b> nos daría el total de *celdas* (filas x columnas). El reto pide "el tamaño", que se refiere a <b>(filas, columnas)</b>, y para eso usamos la propiedad <b><code>.shape</code></b>.',
+                help: {
+                    title: 'Guía de Estudio: len() vs. .size vs. .shape',
+                    text: '<p>¡Estos confunden a todo el mundo! Pille el resumen:</p><p>Imagine una tabla de <b>3 filas y 2 columnas</b>.</p><p><b><code>len(tabla)</code></b>: Pregunta "¿qué tan larga es la tabla?". Solo le da las <b>filas</b>. Respuesta: <code>3</code>.</p><p><b><code>tabla.size</code></b>: Pregunta "¿cuántas celdas hay en total?". (Filas * Columnas). Respuesta: <code>6</code>.</p><p><b><code>tabla.shape</code></b>: Pregunta "¿cuál es la forma?". Le da los dos números. Respuesta: <code>(3, 2)</code>.</p><p>¡El reto nos pide el tamaño completo, por eso <b><code>.shape</code></b> es el ganador!</p>'
+                }
             },
             {
                 type: 'code',
-                title: 'Paso 3: Imprimir el Tamaño',
-                code_explanation: '¡Excelente! Copie y pegue esta última línea en Colab. ¡Ahora sí vamos a ver una respuesta!',
+                title: 'Paso 3: Ver el Resultado',
+                code_explanation: '¡Este es el momento de la verdad! Copie y pegue esta línea en Colab. Ahora sí le tiene que salir una respuesta:',
                 code: 'print(df_filtered_quality.shape)',
-                output_explanation: '¡Ahí está! Colab le debe mostrar: <b><code>(6053, 13)</code></b>. <br><br>¿Qué significa ese "trabalenguas"? Sencillo: es una "tupla" (un par de números) que dice: Quedaron <b>6053 filas</b> (o sea, 6053 vinos) y la tabla tiene <b>13 columnas</b> (o sea, 13 características como acidez, alcohol, etc.).'
+                output_explanation: '¡Ahí está! Colab le debe mostrar la respuesta: <b><code>(6053, 13)</code></b>.<br><br>¿Y esto qué significa, veci? Es la "traducción": "Jefe, la nueva tabla (<b><code>df_filtered_quality</code></b>) tiene <b>6053 filas</b> (o sea, 6053 vinos) y <b>13 columnas</b> (o sea, 13 características como acidez, pH, alcohol, etc.)".',
+                help: {
+                    title: 'Guía de Estudio: ¿Qué es esa respuesta (6053, 13)?',
+                    text: '<p>Ese formato con paréntesis y comas se llama una <b>Tupla</b>.</p><p>Una tupla es como una "lista" de Python, pero que no se puede cambiar. Es "de solo lectura". Se usa para entregar resultados que son fijos, como coordenadas (X, Y) o, en este caso, un tamaño (Filas, Columnas).</p><p>El primer número (<b>6053</b>) es el número de <b>filas</b>. En nuestro caso, 6053 vinos pasaron el filtro.</p><p>El segundo número (<b>13</b>) es el número de <b>columnas</b>. O sea, las 13 características que tiene cada vino.</p>'
+                }
             },
+            // --- PASO 4: RESPUESTA FINAL ---
             {
                 type: 'question',
                 title: 'Respuesta Final',
-                question: 'Listo, veci. Basado en lo que nos mostró Colab... ¿Cuál es la respuesta correcta al reto?',
+                question: 'Listo, veci. El resultado que nos dio Colab fue <b><code>(6053, 13)</code></b>. El reto pide seleccionar la respuesta correcta. ¿Cuál es?',
                 options: [
                     { text: 'a. (4974, 13)', correct: false },
                     { text: 'b. (4000, 13)', correct: false },
                     { text: 'c. (6053, 13)', correct: true },
                     { text: 'd. (6497, 13)', correct: false }
                 ],
-                feedback_correct: '¡CORRECTO! ¡Reto superado! Ese es el número que nos dio Colab: 6053 vinos (filas) con 13 características (columnas). ¡Lo logró, felicitaciones!',
-                feedback_incorrect: '¡No, veci! Revise bien el número que nos dio Colab en el paso anterior. Era <b><code>(6053, 13)</code></b>. ¡Esa es la pista! La respuesta correcta es la <b>c</b>.'
+                feedback_correct: '¡FELICITACIONES, VECI! ¡Reto 1 superado! La respuesta es la <b>c</b>. ¡Es un/a duro/a! ¡Ya sabe cargar, filtrar y revisar datos! ¡Vamos pal\' segundo!',
+                feedback_incorrect: '¡No, veci! Revise bien el número que nos dio Colab en el paso anterior. Era <b><code>(6053, 13)</code></b>. ¡Esa es la pista! La respuesta correcta es la <b>c</b>.',
+                help: {
+                    title: 'Guía de Estudio: ¿Qué eran las otras opciones?',
+                    text: '<p>¡Pura cáscara pa\' corcharlo, veci!</p><p><b>(6497, 13)</b>: Este es el <code>.shape</code> de la tabla <em>original</em>, ¡antes de filtrar! Si imprimía <code>df_wine_quality.shape</code>, le salía esto. Era el error si se saltaba el paso 2.</p><p><b>(4974, 13)</b>: ¡Este número es del Reto 2 y 3! Es el resultado de filtrar por calidad <code>[5, 6]</code>. Si se confundía de reto, caía en esta.</p><p><b>(4000, 13)</b>: Este era un número ahí, ¡pa\' rellenar!</p>'
+                }
             },
             {
                 type: 'diploma'
+                // No hay botón de ayuda en el diploma
             }
         ];
 
@@ -419,6 +558,13 @@
 
             const step = gameSteps[stepIndex];
 
+            // Mostrar u ocultar el botón de ayuda
+            if (step.help) {
+                helpButton.classList.remove('hidden');
+            } else {
+                helpButton.classList.add('hidden');
+            }
+
             if (step.type === 'concept') {
                 stepTitle.textContent = step.title;
                 conceptText.innerHTML = step.text;
@@ -430,16 +576,19 @@
                 
                 // Poblar respuestas
                 answerOptions.innerHTML = '';
-                const shuffledOptions = shuffleArray(step.options); // Aleatorizar
-                
-                shuffledOptions.forEach(option => {
-                    const button = document.createElement('button');
-                    button.innerHTML = option.text; // Usamos innerHTML para el <code>
-                    button.classList.add('option-btn');
-                    button.dataset.correct = option.correct;
-                    button.addEventListener('click', handleAnswer);
-                    answerOptions.appendChild(button);
-                });
+                // Asegurarse de que 'options' existe antes de barajar
+                if (step.options) {
+                    const shuffledOptions = shuffleArray(step.options); // Aleatorizar
+                    
+                    shuffledOptions.forEach(option => {
+                        const button = document.createElement('button');
+                        button.innerHTML = option.text; // Usamos innerHTML para el <code>
+                        button.classList.add('option-btn');
+                        button.dataset.correct = option.correct;
+                        button.addEventListener('click', handleAnswer);
+                        answerOptions.appendChild(button);
+                    });
+                }
                 
                 questionContainer.classList.remove('hidden');
 
@@ -501,8 +650,13 @@
         
         // Botón "Siguiente" (después del feedback)
         nextStepBtn.addEventListener('click', () => {
-            currentStep++;
-            showStep(currentStep);
+            // Reiniciar si se pierden todas las vidas
+            if (lives === 0) {
+                restartGame();
+            } else {
+                currentStep++;
+                showStep(currentStep);
+            }
         });
 
         // Botón "Continuar" (después del concepto)
@@ -553,9 +707,31 @@
             }, 1500);
         });
 
+        // --- FUNCIONES DE AYUDA (Modal) ---
+
+        function showHelpModal() {
+            const step = gameSteps[currentStep];
+            if (step.help) {
+                helpModalTitle.innerHTML = step.help.title;
+                helpModalText.innerHTML = step.help.text;
+                helpModal.classList.remove('hidden');
+            }
+        }
+
+        function closeHelpModal() {
+            helpModal.classList.add('hidden');
+        }
+
+        // Listeners para el modal
+        helpButton.addEventListener('click', showHelpModal);
+        helpModalCloseBtn.addEventListener('click', closeHelpModal);
+        helpModal.addEventListener('click', (event) => {
+            // Cerrar si se hace clic en el fondo oscuro
+            if (event.target === helpModal) {
+                closeHelpModal();
+            }
+        });
+
     </script>
 </body>
 </html>
-
-
-
